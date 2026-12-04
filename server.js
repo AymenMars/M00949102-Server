@@ -31,6 +31,20 @@ app.get("/lessons", async function (request, response) {
     }
 });
 
+app.post("/orders", async function (request, response) {
+    try {
+        var order = {
+            name: request.body.name,
+            phone: request.body.phone,
+            items: request.body.items
+        };
+        var result = await db.collection("orders").insertOne(order);
+        response.json({ message: "Order saved", orderId: result.insertedId });
+    } catch (err) {
+        response.status(500).json({ error: "Could not save order" });
+    }
+});
+
 const port = process.env.PORT || 3000;
 
 app.listen(port, function () {
