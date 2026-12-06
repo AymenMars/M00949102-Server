@@ -1,7 +1,7 @@
 var express = require("express");
 var cors = require("cors");
 require("dotenv").config({ path: "./config.env" });
-var MongoClient = require("mongodb").MongoClient;
+var { MongoClient, ObjectId } = require("mongodb");
 
 var app = express();
 
@@ -42,6 +42,18 @@ app.post("/orders", async function (request, response) {
         response.json({ message: "Order saved", orderId: result.insertedId });
     } catch (err) {
         response.status(500).json({ error: "Could not save order" });
+    }
+});
+
+app.put("/lessons/:_id", async function (request, response) {
+    try {
+        var result = await db.collection("lessons").updateOne(
+            { _id: new ObjectId(request.params._id) },
+            { $set: { space: request.body.space } }
+        );
+        response.json({ message: "Lesson updated", modified: result.modifiedCount });
+    } catch (err) {
+        response.status(500).json({ error: "Could not update lesson" });
     }
 });
 
