@@ -2,7 +2,7 @@ var express = require("express");
 var cors = require("cors");
 require("dotenv").config({ path: "./config.env" });
 var { MongoClient, ObjectId } = require("mongodb");
-
+var path = require("path");
 var app = express();
 
 app.use(cors());
@@ -11,6 +11,14 @@ app.use(express.json());
 app.use(function (request, response, next) {
     console.log(new Date().toISOString() + " " + request.method + " " + request.url);
     next();
+});
+
+app.use("/images", function (request, response) {
+    response.sendFile(request.path, { root: path.join(__dirname, "images") }, function (err) {
+        if (err) {
+            response.status(404).send("Image not found");
+        }
+    });
 });
 
 var uri = process.env.MONGODB_PREFIX + process.env.MONGODB_USERNAME + ":" +
