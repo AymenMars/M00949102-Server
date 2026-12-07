@@ -106,3 +106,12 @@ const port = process.env.PORT || 3000;
 app.listen(port, function () {
     console.log("App started on port " + port);
 });
+// This route loads every teacher from the MongoDB teachers collection and sends back the list with each teacher's id, first name, last name and lesson ids.
+app.get("/teachers", async function (request, response) {
+    try {
+        var teachers = await db.collection("teachers").find({}).toArray();
+        response.json(teachers);
+    } catch (error) {
+        response.status(500).json({ error: "Could not load teachers" });
+    }
+});
