@@ -78,16 +78,16 @@ app.post("/orders", async function (request, response) {
     }
 });
 
-// PUT /lessons/:_id. Changes the number of spaces on one lesson. The :_id in the url says which lesson.
+// PUT /lessons/:_id. Changes the fields sent in the request body on one lesson. The :_id in the url says which lesson.
 app.put("/lessons/:_id", async function (request, response) {
     try {
         // updateOne finds the lesson whose _id matches the url. new ObjectId turns the url text into a real MongoDB id.
         var result = await db.collection("lessons").updateOne(
             { _id: new ObjectId(request.params._id) },
-            // $set changes only the space value and leaves the other fields alone.
-            { $set: { space: request.body.space } }
+            // $set changes every field sent in the body, such as space or location, and leaves the other fields alone.
+            { $set: request.body }
         );
-        // modifiedCount says how many lessons changed. It is 0 when the new value matches the old one.
+        // modifiedCount says how many lessons changed. It is 0 when the new values match the old ones.
         response.json({ message: "Lesson updated", modified: result.modifiedCount });
     } catch (err) {
         response.status(500).json({ error: "Could not update lesson" });
