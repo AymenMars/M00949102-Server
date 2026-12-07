@@ -65,6 +65,8 @@ app.put("/lessons/:_id", async function (request, response) {
     }
 });
 
+// This route counts how many spaces were bought for a lesson. It reads from the orders collection, adds up the spaces from eachj order item for the lesson id in the URL, and sends back the lesson id adn totral spaces bought.
+
 app.get("/enrolment/:lessonid", async function (request, response) {
     try {
         var lessonId = Number(request.params.lessonid);
@@ -80,6 +82,22 @@ app.get("/enrolment/:lessonid", async function (request, response) {
         response.json({ lessonId: lessonId, spacesPurchased: total });
     } catch (error) {
         response.status(500).json({ error: "Could not count enrolment" });
+    }
+});
+
+app.get("/search", async function (request, response) {
+    try {
+        var query = (request.query.q || "").toLowerCase();
+        var lessons = await db.collection("lessons").find({}).toArray();
+        var results = lessons.filter(function (lesson) {
+            return lesson.topic.toLowerCase().includes(query) ||
+                lesson.location.toLowerCase().includes(query) ||
+                String(lesson.price).includes(query) ||
+                String(lesson.space).includes(query);
+        });
+        response.json(results);
+    } catch (error) {
+        response.status(500).json({ error: "Could not search lessons" });
     }
 });
 
