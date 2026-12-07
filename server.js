@@ -65,6 +65,24 @@ app.put("/lessons/:_id", async function (request, response) {
     }
 });
 
+app.get("/enrolment/:lessonid", async function (request, response) {
+    try {
+        var lessonId = Number(request.params.lessonid);
+        var orders = await db.collection("orders").find({ "items.lessonId": lessonId }).toArray();
+        var total = 0;
+        for (var i = 0; i < orders.length; i++) {
+            for (var j = 0; j < orders[i].items.length; j++) {
+                if (orders[i].items[j].lessonId === lessonId) {
+                    total = total + orders[i].items[j].spaces;
+                }
+            }
+        }
+        response.json({ lessonId: lessonId, spacesPurchased: total });
+    } catch (error) {
+        response.status(500).json({ error: "Could not count enrolment" });
+    }
+});
+
 const port = process.env.PORT || 3000;
 
 app.listen(port, function () {
